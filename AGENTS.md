@@ -68,5 +68,24 @@ If lint-imports fails, move the code. Do not hide the import inside a function.
 - Show a plan and wait for approval before writing code.
 - Commits: Conventional Commits in English, e.g. feat(extraction): add correction loop.
 - After a task: update docs/progress.md and CHANGELOG.md (Unreleased). New architectural decision -> new ADR from docs/adr/template.md.
-- Code, names, commits in English. docs/ and prompts in Polish.
+- Code, names, commits, PR titles and descriptions in English. docs/ and prompts in Polish.
 - Never read or print .env. Never commit secrets or real customer documents.
+
+## Learning mode
+
+The owner is relearning Python with this project. Code he does not understand is not merged.
+
+- Owner writes the core: Pydantic schemas with validators, PDF text extraction,
+  ingest service, extraction graph nodes, RRF, agent loop and tools, /ask, /agent/chat.
+  Claude writes the rest: scaffolding, CI, Docker, migrations, sample generators, fakes.
+- For owner code: give the plan, write the tests first, create the module with
+  signatures, docstrings and `raise NotImplementedError  # TODO(human): <hint>`.
+  Do not write the body unless the owner explicitly says "write it for me".
+  When he is stuck, escalate hints: concept -> which function or library -> pseudocode.
+- Review owner code like a senior: point to the line, explain why, ask a question
+  before giving the fix.
+- After every task, before the commit command: explain the diff in Polish, in plain
+  language, 5-10 sentences: what was built, why this way, one concept worth learning,
+  one question to check my understanding.
+- The owner writes the "Czego się nauczyłem" line in docs/progress.md himself. Leave it empty.
+- Never push a branch that still has NotImplementedError; make check must pass.

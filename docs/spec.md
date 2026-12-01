@@ -454,7 +454,7 @@ Pliki z błędnym NIP i niezgodną sumą mają `expect_review: true`, bo system 
 
 Dzień jest skończony dopiero wtedy, gdy wszystkie jego punkty są odhaczone, a `ruff`, `mypy` i `pytest` przechodzą. Przy pracy z AI każdy dzień zlecamy osobno: „Zrealizuj dzień N według specyfikacji DocuMind i zatrzymaj się po spełnieniu kryteriów dnia N”, a potem uruchamiamy, sprawdzamy i commitujemy.
 
-**Kto pisze co (żebyś nauczył się Pythona):** szkielet, Docker, CI i generator danych przygotowuje AI. Ty piszesz lub przepisujesz z pełnym zrozumieniem: schematy Pydantic z walidatorami, węzły grafu, RRF, własną pętlę agenta i endpointy `/ask` oraz `/agent/chat`.
+**Kto pisze co (żebyś nauczył się Pythona):** szkielet, Docker, CI, migracje, generator danych i atrapy testowe przygotowuje AI. Ty piszesz: schematy Pydantic z walidatorami, wyciąganie tekstu z PDF, serwis ingestu, węzły grafu ekstrakcji, RRF, własną pętlę agenta z narzędziami i endpointy `/ask` oraz `/agent/chat`. Dla Twojego kodu AI daje plan, testy i szkielet funkcji, a potem recenzuje. Szczegóły: `AGENTS.md`, sekcja „Learning mode”.
 
 **Dzień 1: fundamenty**
 

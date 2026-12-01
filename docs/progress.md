@@ -4,36 +4,46 @@
 
 Zakres i kryteria akceptacji: `docs/spec.md`, sekcje „Plan 8 dni” i „Kryteria akceptacji”.
 
-| # | Gałąź | Zakres | Kryterium akceptacji | Stan |
-| --- | --- | --- | --- | --- |
-| 1 | `feat/db-models` | Modele, pierwsza migracja, testy na Postgresie | rozszerzenie `vector`, 5 tabel | scalone (PR #4) |
-| 2a | `feat/sample-invoices` | Model dokumentu, firmy i NIP-y, 18 faktur, `expected.jsonl` | 3 faktury po terminie | scalone (PR #5) |
-| 2b | `feat/sample-contracts` | Poprawka faktury korygującej, 12 umów, 2 aneksy | 2 umowy do wypowiedzenia w 60 dni | gotowe do PR |
-| 2c | `feat/sample-questions` | 4 oferty, 2 inne, 2 skany, 2 pliki z pytaniami | 40 dokumentów, 3 pliki JSONL | do zrobienia |
-| 3 | `feat/sample-pdf` | Renderowanie PDF-ów i skanów | 40 PDF-ów w `evals/golden/docs` | do zrobienia |
-| 4 | `feat/pdf-text` | Tekst stron i wykrywanie skanów w `extraction/pdf.py` | 2 skany rozpoznane | do zrobienia |
-| 5 | `feat/cli-ingest` | Repozytorium, serwis, `documind ingest` | 40 rekordów, ponowne uruchomienie dodaje 0 | do zrobienia |
+| #   | Gałąź                   | Zakres                                                                                | Kryterium akceptacji                       | Stan            |
+| --- | ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------ | --------------- |
+| 1   | `feat/db-models`        | Modele, pierwsza migracja, testy na Postgresie                                        | rozszerzenie `vector`, 5 tabel             | scalone (PR #4) |
+| 2a  | `feat/sample-invoices`  | Model dokumentu, firmy i NIP-y, 18 faktur, `expected.jsonl`                           | 3 faktury po terminie                      | scalone (PR #5) |
+| 2b  | `feat/sample-contracts` | Poprawka faktury korygującej, 12 umów, 2 aneksy                                       | 2 umowy do wypowiedzenia w 60 dni          | scalone (PR #6) |
+| 2c  | `feat/sample-questions` | 4 oferty, 2 inne, 2 skany, 2 pliki z pytaniami                                        | 40 dokumentów, 3 pliki JSONL               | do zrobienia    |
+| 3   | `feat/sample-pdf`       | Renderowanie PDF-ów i skanów                                                          | 40 PDF-ów w `evals/golden/docs`            | do zrobienia    |
+| 4   | `feat/pdf-text`         | Tekst stron i wykrywanie skanów w `extraction/pdf.py` (piszę ja)                      | 2 skany rozpoznane                         | do zrobienia    |
+| 5   | `feat/cli-ingest`       | Serwis ingestu (piszę ja); repozytorium, komenda `documind ingest`, migracja (Claude) | 40 rekordów, ponowne uruchomienie dodaje 0 | do zrobienia    |
 
 Dzień ma 7 zadań, więcej niż 3–6 z `docs/conventions.md`. Powód: rozmiar PR (generator danych
 podzielony na trzy części: 2a, 2b, 2c).
 
 Po zadaniu 5: sprawdzić kryteria dnia, przenieść `Unreleased` do `0.1.0`, tag `v0.1.0`.
 
+### Czego się nauczyłem
+
+- 1 `feat/db-models`. Czego się nauczyłem:
+- 2a `feat/sample-invoices`. Czego się nauczyłem:
+- 2b `feat/sample-contracts`. Czego się nauczyłem:
+- 2c `feat/sample-questions`. Czego się nauczyłem: jawne errory w niezaimplementowanych testach przy raise NotImplementedError oraz to że pass cicho będzie przepuszczać None i kod błedu może nie byc jasny
+- 3 `feat/sample-pdf`. Czego się nauczyłem:
+- 4 `feat/pdf-text`. Czego się nauczyłem:
+- 5 `feat/cli-ingest`. Czego się nauczyłem:
+
 ### Do zrobienia w zadaniu 5 (`feat/cli-ingest`)
 
 - [ ] `documents.created_at` i `llm_calls.created_at`: dodać `server_default=func.now()` obok
-  `default=utc_now`, żeby wiersze wstawiane zwykłym SQL-em (testy, skrypty) też dostawały datę.
-  Wymaga nowej migracji Alembic (`alter column ... server_default`), pierwszej nie edytujemy.
-  Test: `INSERT` przez `text()` bez `created_at` → wartość nie jest `NULL`.
+      `default=utc_now`, żeby wiersze wstawiane zwykłym SQL-em (testy, skrypty) też dostawały datę.
+      Wymaga nowej migracji Alembic (`alter column ... server_default`), pierwszej nie edytujemy.
+      Test: `INSERT` przez `text()` bez `created_at` → wartość nie jest `NULL`.
 
 ### Do zrobienia w dniu 2
 
 - [ ] Pole `paid: bool` w `InvoiceData` i ADR na ten temat. Specyfikacja nie ma tego pola, a bez niego
-  każda faktura po dacie płatności byłaby „po terminie”. W treści faktury: „Zapłacono: X zł” i
-  „Pozostało do zapłaty: Y zł” (zagraniczne: „Amount paid”, „Amount due”); `paid` oznacza Y = 0.
+      każda faktura po dacie płatności byłaby „po terminie”. W treści faktury: „Zapłacono: X zł” i
+      „Pozostało do zapłaty: Y zł” (zagraniczne: „Amount paid”, „Amount due”); `paid` oznacza Y = 0.
 - [ ] W tym samym ADR reguła dla korekt: korekta zmniejszająca ma „Kwota do zwrotu: X zł” i
-  „Pozostało do zapłaty: 0,00 zł”, więc `paid = true`, bo nabywca nie ma nic do zapłacenia.
-  Nie oznacza to, że zwrot już wpłynął.
+      „Pozostało do zapłaty: 0,00 zł”, więc `paid = true`, bo nabywca nie ma nic do zapłacenia.
+      Nie oznacza to, że zwrot już wpłynął.
 
 ### Ustalenia o danych próbnych
 
@@ -65,18 +75,24 @@ Narzędzia, zasady, puste pakiety, kod szkieletu, Postgres w Dockerze i CI.
 
 ### Odchylenia od dokumentu startowego (usuniętego po dniu 0)
 
-| Zmiana | Uzasadnienie |
-| --- | --- |
+| Zmiana                                                                                    | Uzasadnienie                                                                                  |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `containers = ["documind"]` w kontrakcie warstw (`pyproject.toml`, `docs/conventions.md`) | Bez tego `lint-imports` szuka modułów najwyższego poziomu i kończy się błędem „Missing layer” |
-| `allow_indirect_imports = true` w obu kontraktach `forbidden` | Dozwolona ścieżka `services -> llm -> anthropic` łamałaby kontrakt w dniu 2 |
-| `$/.github/actions/setup-env` zamiast `./...` w `ci.yml` | zizmor od 1.30 zgłasza `self-repository`; wymaga runnera 2.336.0 lub nowszego |
-| `args` z listą typów w hooku `conventional-pre-commit` | `docs/conventions.md` definiuje własny typ `prompt:` |
-| `version = "0.0.1"` w `pyproject.toml` | Zgodność z tagiem po dniu 0 |
-| `authors` bez adresu e-mail | Repozytorium nie powinno publikować adresu |
-| Akcje GitHub przypięte do SHA (tag w komentarzu) | Wymóg zizmor i `docs/conventions.md` |
-| Nowsze `rev` w `.pre-commit-config.yaml` | `pre-commit autoupdate` |
-| `CLAUDE.md` z linią `@AGENTS.md` zamiast symlinku | Windows; `AGENTS.md`, `conventions.md` i ADR-y nadal wspominają symlink |
-| `ignore-words-list` w `[tool.codespell]` (od dnia 1): `tabele`, `foto` | Polskie słowa (`CHANGELOG.md`, nazwa firmy w danych próbnych), nie literówki |
+| `allow_indirect_imports = true` w obu kontraktach `forbidden`                             | Dozwolona ścieżka `services -> llm -> anthropic` łamałaby kontrakt w dniu 2                   |
+| `$/.github/actions/setup-env` zamiast `./...` w `ci.yml`                                  | zizmor od 1.30 zgłasza `self-repository`; wymaga runnera 2.336.0 lub nowszego                 |
+| `args` z listą typów w hooku `conventional-pre-commit`                                    | `docs/conventions.md` definiuje własny typ `prompt:`                                          |
+| `version = "0.0.1"` w `pyproject.toml`                                                    | Zgodność z tagiem po dniu 0                                                                   |
+| `authors` bez adresu e-mail                                                               | Repozytorium nie powinno publikować adresu                                                    |
+| Akcje GitHub przypięte do SHA (tag w komentarzu)                                          | Wymóg zizmor i `docs/conventions.md`                                                          |
+| Nowsze `rev` w `.pre-commit-config.yaml`                                                  | `pre-commit autoupdate`                                                                       |
+| `CLAUDE.md` z linią `@AGENTS.md` zamiast symlinku                                         | Windows; `AGENTS.md`, `conventions.md` i ADR-y nadal wspominają symlink                       |
+| `ignore-words-list` w `[tool.codespell]` (od dnia 1): `tabele`, `foto`                    | Polskie słowa (`CHANGELOG.md`, nazwa firmy w danych próbnych), nie literówki                  |
+
+## Pomysły na później
+
+- Hook `pygrep` w pre-commit blokujący `TODO(human)` (tylko pliki Pythona, bo ten napis jest
+  też w `AGENTS.md`). Żeby CI też to łapało, trzeba dodać krok w `ci.yml`: job `quality` nie
+  uruchamia pre-commit. Uwaga: hook zablokuje też lokalne commity robocze ze szkieletem funkcji.
 
 ## Znane problemy i uwagi
 
