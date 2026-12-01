@@ -9,13 +9,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/), wersjonowanie: [SemVer]
 - `scripts/generate_samples.py`: 18 fikcyjnych faktur z pułapkami i `expected.jsonl`
   (na razie bez plików PDF).
 - Dane próbne: 12 umów i 2 aneksy z pułapkami (terminy wypowiedzenia, kara umowna na stronie 4).
+- Modele bazy i pierwsza migracja: rozszerzenie `vector`, tabele `documents`, `invoices`,
+  `contracts`, `chunks`, `llm_calls`, indeksy HNSW i GIN (ADR 0009).
+- Testy integracyjne na osobnej bazie `documind_test`.
 
 ### Changed
 
 - Próbna faktura korygująca pokazuje „Kwota do zwrotu” zamiast ujemnej kwoty zapłaconej.
-- Modele bazy i pierwsza migracja: rozszerzenie `vector`, tabele `documents`, `invoices`,
-  `contracts`, `chunks`, `llm_calls`, indeksy HNSW i GIN (ADR 0009).
-- Testy integracyjne na osobnej bazie `documind_test`.
+- Tryb nauki: rdzeń pisze właściciel projektu, AI prowadzi i recenzuje; tytuły i opisy PR po angielsku.
 
 ### Removed
 

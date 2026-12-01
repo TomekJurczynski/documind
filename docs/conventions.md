@@ -288,7 +288,7 @@ Testy są podzielone na cztery poziomy, które różnią się szybkością, kosz
 
 ## Praca z AI
 
-AI (Claude Code) to wykonawca, a Ty jesteś architektem i recenzentem. AI szybko pisze kod, ale to Ty decydujesz, co trafia do repozytorium, i musisz umieć to obronić.
+AI (Claude Code) to wykonawca, a Ty jesteś architektem i recenzentem. AI szybko pisze kod, ale to Ty decydujesz, co trafia do repozytorium, i musisz umieć to obronić. W trybie nauki rdzeń piszesz sam, zobacz `AGENTS.md`, sekcja „Learning mode”.
 
 **`AGENTS.md` w katalogu głównym** to pamięć projektu dla agentów AI. `CLAUDE.md` jest do niego symlinkiem, więc Claude Code i inne narzędzia czytają ten sam plik (tak robi pydantic-ai). Pakiety z własnymi regułami (`llm/`, `extraction/`, `tests/`) mają krótkie lokalne `AGENTS.md`, wczytywane, gdy agent pracuje w tym katalogu. Zasady pisania:
 
