@@ -1,4 +1,4 @@
-"""Generate the fictitious sample documents and their expected values.
+"""Generate the fictitious sample documents, expected values and eval questions.
 
 Usage: uv run python scripts/generate_samples.py --seed 42
 """
@@ -7,7 +7,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
-from samples.dataset import build_documents, write_expected
+from samples.dataset import build_documents, write_expected, write_questions
 
 DEFAULT_OUT = Path(__file__).parents[1] / "evals" / "golden"
 
@@ -27,7 +27,8 @@ def main(argv: list[str] | None = None) -> None:
 
     documents = build_documents(args.seed, args.today)
     path = write_expected(documents, args.out)
-    print(f"{len(documents)} documents described in {path}")
+    write_questions(documents, args.today, args.out)
+    print(f"{len(documents)} documents described in {path}, questions next to it")
 
 
 if __name__ == "__main__":
