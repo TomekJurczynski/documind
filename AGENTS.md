@@ -11,7 +11,7 @@ Decisions: docs/adr/. Current state of the plan: docs/progress.md (read it first
 - make up / down    start / stop Postgres (pgvector) in Docker
 - make migrate      alembic upgrade head
 - make fmt          ruff format + ruff check --fix
-- make check        lock check + pre-commit + mypy + lint-imports + tests (run before every push)
+- make check        lock check + pre-commit + mypy + lint-imports + tests (needs make up; run before every push)
 - make test-unit    fast unit tests only
 - make evals        quality evals against evals/baseline.json (costs money, ask first)
 
