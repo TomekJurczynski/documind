@@ -7,6 +7,7 @@ from pathlib import Path
 from faker import Faker
 
 from samples.companies import build_companies
+from samples.contracts import build_contracts
 from samples.invoices import build_invoices
 from samples.models import SampleDocument
 
@@ -15,7 +16,8 @@ def build_documents(seed: int, today: date) -> list[SampleDocument]:
     rng = random.Random(seed)
     fake = Faker("pl_PL")
     fake.seed_instance(seed)
-    return build_invoices(rng, build_companies(rng, fake), today)
+    companies = build_companies(rng, fake)
+    return build_invoices(rng, companies, today) + build_contracts(rng, companies, today)
 
 
 def write_expected(documents: list[SampleDocument], out: Path) -> Path:

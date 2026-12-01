@@ -3,13 +3,13 @@
 import random
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from documind.schemas.domain import DocType
 from samples.companies import Companies, Company
+from samples.formatting import money, zloty
 from samples.models import InvoiceFields, SampleDocument
 
-CENT = Decimal("0.01")
 VAT_RATE = Decimal("0.23")
 SERVICES = (
     "Hosting i utrzymanie serwera",
@@ -56,14 +56,6 @@ DOMESTIC = (
 FOREIGN = ((0, -45, "1"), (0, -15, "1"), (1, -25, "1"), (1, 40, "0"))
 
 
-def money(value: Decimal) -> Decimal:
-    return value.quantize(CENT, rounding=ROUND_HALF_UP)
-
-
-def zloty(value: Decimal) -> str:
-    return f"{value:,.2f}".replace(",", " ").replace(".", ",") + " zł"
-
-
 def split_payment(gross: Decimal, share: str) -> tuple[Decimal, Decimal]:
     paid = money(gross * Decimal(share))
     return paid, gross - paid
@@ -85,7 +77,12 @@ def domestic_invoice(
         net = -money(net / 10)
     vat = money(net * VAT_RATE)
     gross = net + vat + (Decimal("100.00") if plan.bad_sum else Decimal("0"))
-    paid_amount, remaining = split_payment(gross, plan.paid_share)
+    if plan.correction:
+        # The seller owes the difference back; the buyer has nothing left to pay.
+        settlement, remaining = f"Kwota do zwrotu: {zloty(-gross)}", Decimal("0.00")
+    else:
+        paid_amount, remaining = split_payment(gross, plan.paid_share)
+        settlement = f"Zapłacono: {zloty(paid_amount)}"
     number = f"FV/{sequence}/{issue_date:%m/%Y}"
     title = "FAKTURA KORYGUJĄCA" if plan.correction else "FAKTURA VAT"
     reason = ["Powód korekty: rabat udzielony po sprzedaży"] if plan.correction else []
@@ -109,7 +106,7 @@ def domestic_invoice(
         f"VAT 23%: {zloty(vat)}",
         f"Wartość brutto: {zloty(gross)}",
         "",
-        f"Zapłacono: {zloty(paid_amount)}",
+        settlement,
         f"Pozostało do zapłaty: {zloty(remaining)}",
     ]
     return SampleDocument(

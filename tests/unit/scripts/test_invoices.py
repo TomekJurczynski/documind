@@ -70,6 +70,8 @@ def test_paid_follows_from_the_amounts_on_the_page(today: date) -> None:
     partially_paid = 0
     for document, data in invoices(today):
         page = document.pages[0]
+        if data.gross < 0:
+            continue  # corrections have their own rule, tested below
         domestic = data.currency == "PLN"
         paid = amount(page, "Zapłacono" if domestic else "Amount paid")
         remaining = amount(page, "Pozostało do zapłaty" if domestic else "Amount due")
@@ -99,6 +101,16 @@ def test_one_domestic_invoice_is_a_correction(today: date) -> None:
 
     assert len(corrections) == 1
     assert corrections[0][1].gross < 0
+
+
+def test_correction_states_the_refund_and_leaves_nothing_to_pay(today: date) -> None:
+    document, data = next((d, data) for d, data in invoices(today) if data.gross < 0)
+    page = document.pages[0]
+
+    assert amount(page, "Kwota do zwrotu") == -data.gross
+    assert amount(page, "Pozostało do zapłaty") == 0
+    assert "Zapłacono" not in page
+    assert data.paid is True
 
 
 def test_foreign_invoices_have_no_nip_and_use_us_dates(today: date) -> None:
