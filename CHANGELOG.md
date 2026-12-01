@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), wersjonowanie: [SemVer]
 
 ### Added
 
+- `scripts/generate_samples.py`: 18 fikcyjnych faktur z pułapkami i `expected.jsonl`
+  (na razie bez plików PDF).
 - Modele bazy i pierwsza migracja: rozszerzenie `vector`, tabele `documents`, `invoices`,
   `contracts`, `chunks`, `llm_calls`, indeksy HNSW i GIN (ADR 0009).
 - Testy integracyjne na osobnej bazie `documind_test`.

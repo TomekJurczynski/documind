@@ -6,8 +6,9 @@ Zakres i kryteria akceptacji: `docs/spec.md`, sekcje „Plan 8 dni” i „Kryte
 
 | # | Gałąź | Zakres | Kryterium akceptacji | Stan |
 | --- | --- | --- | --- | --- |
-| 1 | `feat/db-models` | Modele, pierwsza migracja, testy na Postgresie | rozszerzenie `vector`, 5 tabel | gotowe do PR |
-| 2 | `feat/sample-data` | Fikcyjne dane z pułapkami i 3 pliki JSONL | dane do 40 dokumentów | do zrobienia |
+| 1 | `feat/db-models` | Modele, pierwsza migracja, testy na Postgresie | rozszerzenie `vector`, 5 tabel | scalone (PR #4) |
+| 2a | `feat/sample-invoices` | Model dokumentu, firmy i NIP-y, 18 faktur, `expected.jsonl` | 3 faktury po terminie | gotowe do PR |
+| 2b | `feat/sample-contracts` | Umowy, aneksy, oferty, inne, 2 skany, 2 pliki z pytaniami | 40 dokumentów, 3 pliki JSONL | do zrobienia |
 | 3 | `feat/sample-pdf` | Renderowanie PDF-ów i skanów | 40 PDF-ów w `evals/golden/docs` | do zrobienia |
 | 4 | `feat/pdf-text` | Tekst stron i wykrywanie skanów w `extraction/pdf.py` | 2 skany rozpoznane | do zrobienia |
 | 5 | `feat/cli-ingest` | Repozytorium, serwis, `documind ingest` | 40 rekordów, ponowne uruchomienie dodaje 0 | do zrobienia |
@@ -20,6 +21,21 @@ Po zadaniu 5: sprawdzić kryteria dnia, przenieść `Unreleased` do `0.1.0`, tag
   `default=utc_now`, żeby wiersze wstawiane zwykłym SQL-em (testy, skrypty) też dostawały datę.
   Wymaga nowej migracji Alembic (`alter column ... server_default`), pierwszej nie edytujemy.
   Test: `INSERT` przez `text()` bez `created_at` → wartość nie jest `NULL`.
+
+### Do zrobienia w dniu 2
+
+- [ ] Pole `paid: bool` w `InvoiceData` i ADR na ten temat. Specyfikacja nie ma tego pola, a bez niego
+  każda faktura po dacie płatności byłaby „po terminie”. W treści faktury: „Zapłacono: X zł” i
+  „Pozostało do zapłaty: Y zł” (zagraniczne: „Amount paid”, „Amount due”); `paid` oznacza Y = 0.
+
+### Ustalenia o danych próbnych
+
+- Wygenerowane pliki nie są commitowane (`.gitignore`), bo daty zależą od dnia uruchomienia.
+  Zestaw dla evals zamrozić w dniu 7 przez `--today`.
+- Powtarzalność: to samo `--seed` i `--today` (oraz ta sama wersja `faker` z `uv.lock`).
+- Skany (2b): jedna opłacona faktura i jedna umowa bez auto-przedłużenia, od firm, o które nie
+  pytamy, żeby nie zmieniać wyników „3 faktury po terminie” i „2 umowy”.
+- Aneksy to osobne wiersze w `contracts`; ich dane nie mogą wpadać w alert 60 dni.
 
 ### Ustalenia do zadań 2–4
 
