@@ -17,7 +17,7 @@ def invoices(today: date) -> list[tuple[SampleDocument, InvoiceFields]]:
     return [
         (document, document.data)
         for document in build_documents(seed=42, today=today)
-        if isinstance(document.data, InvoiceFields)
+        if isinstance(document.data, InvoiceFields) and not document.is_scan
     ]
 
 

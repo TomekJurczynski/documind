@@ -2,8 +2,9 @@
 
 from datetime import date
 from decimal import Decimal
+from typing import Literal, Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from documind.schemas.domain import DocType
 
@@ -46,7 +47,33 @@ class SampleDocument(BaseModel):
     pages: list[str]
     data: InvoiceFields | ContractFields | None
     expect_review: bool = False
+    is_scan: bool = False  # rendered as page images, without a text layer
 
     def expected_line(self) -> str:
         """Render the line of expected.jsonl, without the page texts."""
-        return self.model_dump_json(include={"file", "doc_type", "data", "expect_review"})
+        return self.model_dump_json(
+            include={"file", "doc_type", "data", "expect_review", "is_scan"}
+        )
+
+
+class RagQuestion(BaseModel):
+    """One line of questions_rag.jsonl."""
+
+    question: str
+    expected_file: str
+    expected_page: int
+
+
+class AgentQuestion(BaseModel):
+    """One line of questions_agent.jsonl."""
+
+    question: str
+    expected_answer: str | list[str]
+    match: Literal["number", "list"]
+    today: date  # the answer holds for this date; the eval passes it to the agent
+
+    @model_validator(mode="after")
+    def answer_has_the_shape_of_match(self) -> Self:
+        if isinstance(self.expected_answer, list) != (self.match == "list"):
+            raise ValueError("expected_answer must be a list exactly when match is 'list'")
+        return self

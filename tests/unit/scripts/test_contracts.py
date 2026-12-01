@@ -16,7 +16,9 @@ def of_kind(today: date, prefix: str) -> Contracts:
     return [
         (document, document.data)
         for document in build_documents(seed=42, today=today)
-        if isinstance(document.data, ContractFields) and document.file.startswith(prefix)
+        if isinstance(document.data, ContractFields)
+        and document.file.startswith(prefix)
+        and not document.is_scan
     ]
 
 

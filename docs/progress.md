@@ -9,13 +9,14 @@ Zakres i kryteria akceptacji: `docs/spec.md`, sekcje „Plan 8 dni” i „Kryte
 | 1   | `feat/db-models`        | Modele, pierwsza migracja, testy na Postgresie                                        | rozszerzenie `vector`, 5 tabel             | scalone (PR #4) |
 | 2a  | `feat/sample-invoices`  | Model dokumentu, firmy i NIP-y, 18 faktur, `expected.jsonl`                           | 3 faktury po terminie                      | scalone (PR #5) |
 | 2b  | `feat/sample-contracts` | Poprawka faktury korygującej, 12 umów, 2 aneksy                                       | 2 umowy do wypowiedzenia w 60 dni          | scalone (PR #6) |
-| 2c  | `feat/sample-questions` | 4 oferty, 2 inne, 2 skany, 2 pliki z pytaniami                                        | 40 dokumentów, 3 pliki JSONL               | do zrobienia    |
+| 2c  | `feat/sample-questions` | 4 oferty, 2 inne, 2 skany, 2 pliki z pytaniami                                        | 40 dokumentów, 3 pliki JSONL               | do przeglądu    |
 | 3   | `feat/sample-pdf`       | Renderowanie PDF-ów i skanów                                                          | 40 PDF-ów w `evals/golden/docs`            | do zrobienia    |
 | 4   | `feat/pdf-text`         | Tekst stron i wykrywanie skanów w `extraction/pdf.py` (piszę ja)                      | 2 skany rozpoznane                         | do zrobienia    |
 | 5   | `feat/cli-ingest`       | Serwis ingestu (piszę ja); repozytorium, komenda `documind ingest`, migracja (Claude) | 40 rekordów, ponowne uruchomienie dodaje 0 | do zrobienia    |
 
 Dzień ma 7 zadań, więcej niż 3–6 z `docs/conventions.md`. Powód: rozmiar PR (generator danych
-podzielony na trzy części: 2a, 2b, 2c).
+podzielony na trzy części: 2a, 2b, 2c). PR 2c ma ok. 740 linii zamiast zakładanych ok. 500
+(w tym ok. 285 to testy); bez dalszego dzielenia.
 
 Po zadaniu 5: sprawdzić kryteria dnia, przenieść `Unreleased` do `0.1.0`, tag `v0.1.0`.
 
@@ -23,8 +24,8 @@ Po zadaniu 5: sprawdzić kryteria dnia, przenieść `Unreleased` do `0.1.0`, tag
 
 - 1 `feat/db-models`. Czego się nauczyłem:
 - 2a `feat/sample-invoices`. Czego się nauczyłem:
-- 2b `feat/sample-contracts`. Czego się nauczyłem:
-- 2c `feat/sample-questions`. Czego się nauczyłem: jawne errory w niezaimplementowanych testach przy raise NotImplementedError oraz to że pass cicho będzie przepuszczać None i kod błedu może nie byc jasny
+- 2b `feat/sample-contracts`. Czego się nauczyłem: jawne errory w niezaimplementowanych testach przy raise NotImplementedError oraz to że pass cicho będzie przepuszczać None i kod błedu może nie byc jasny
+- 2c `feat/sample-questions`. Czego się nauczyłem: różnice w walidatorach, dla walidacji pojedynczego pola korzystam z field_validator bo mam jedno pole i nie musze przejmować się kolejnością jak jest ich więcej. Dla większej ilości pól skorzystam z model_validator(mode="after") żebym mógł skorzystac z wielu pól na raz poprzes self, nie jest istotna kolejność pól
 - 3 `feat/sample-pdf`. Czego się nauczyłem:
 - 4 `feat/pdf-text`. Czego się nauczyłem:
 - 5 `feat/cli-ingest`. Czego się nauczyłem:
@@ -58,6 +59,17 @@ Po zadaniu 5: sprawdzić kryteria dnia, przenieść `Unreleased` do `0.1.0`, tag
 - Umowy: terminy liczone od ostatniego dnia wypowiedzenia; alert „2 umowy” (Bitwise, ACME)
   jest stabilny przez 20 dni od daty generowania.
 - Aneksy to osobne wiersze w `contracts`; ich dane nie mogą wpadać w alert 60 dni.
+- `expected.jsonl` ma w każdym wierszu pole `is_scan` (poza przykładem w specyfikacji). Skan ma te
+  same dane co oryginał, więc testy liczące faktury i umowy pomijają wiersze z `is_scan`.
+- Oferty są od 4 firm spoza listy kontrahentów, żeby nie konkurowały w wyszukiwaniu z umowami
+  i fakturami, o które pytamy.
+- Pytania RAG omijają skany i ich oryginały (dwie poprawne odpowiedzi). Stronę wylicza generator
+  z treści; fragment musi występować na dokładnie jednej stronie.
+- Pytania do agenta: każdy wiersz ma pole `today` (poza formatem ze specyfikacji), także gdy
+  odpowiedź nie zależy od daty. Eval w dniu 7 przekazuje tę datę agentowi.
+- Odpowiedzi agenta liczone są z dokumentów bez `expect_review`; skany wchodzą do danych jak
+  każdy plik, ale są od firm, o które nie pytamy. Odpowiedź typu lista: tablica napisów,
+  `"match": "list"`.
 
 ### Ustalenia do zadań 2–4
 
@@ -68,6 +80,10 @@ Po zadaniu 5: sprawdzić kryteria dnia, przenieść `Unreleased` do `0.1.0`, tag
 - Zależności generatora jako dev: `faker`, `reportlab`. Font DejaVu Sans w `scripts/fonts/`
   razem z plikiem licencji (`reportlab` nie obsłuży polskich znaków bez fontu TTF).
 - Zapis strony wyrenderowanej przez `pypdfium2` jako obrazu wymaga Pillow.
+- Zadanie 3 (`sample-pdf`): 1 strona generatora (element `SampleDocument.pages`) = 1 strona PDF.
+  Bez przelewania tekstu na następną stronę: gdy tekst się nie mieści, renderowanie kończy się
+  błędem. Inaczej `expected_page` w `questions_rag.jsonl` przestanie się zgadzać.
+- Zadanie 3: dokumenty z `is_scan` renderować jako sam obraz strony, lekko obrócony.
 
 ## Zrobione: dzień 0 (szkielet), tag `v0.0.1`
 

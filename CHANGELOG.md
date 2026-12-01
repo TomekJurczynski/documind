@@ -9,6 +9,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/), wersjonowanie: [SemVer]
 - `scripts/generate_samples.py`: 18 fikcyjnych faktur z pułapkami i `expected.jsonl`
   (na razie bez plików PDF).
 - Dane próbne: 12 umów i 2 aneksy z pułapkami (terminy wypowiedzenia, kara umowna na stronie 4).
+- Dane próbne: 4 oferty, regulamin, notatka i 2 skany (razem 40 dokumentów, pole `is_scan`),
+  `questions_rag.jsonl` (15 pytań z plikiem i stroną) i `questions_agent.jsonl` (10 pytań
+  z odpowiedziami wyliczonymi z danych).
 - Modele bazy i pierwsza migracja: rozszerzenie `vector`, tabele `documents`, `invoices`,
   `contracts`, `chunks`, `llm_calls`, indeksy HNSW i GIN (ADR 0009).
 - Testy integracyjne na osobnej bazie `documind_test`.
