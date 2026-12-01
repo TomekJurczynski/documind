@@ -24,13 +24,27 @@ class InvoiceFields(BaseModel):
     paid: bool
 
 
+class ContractFields(BaseModel):
+    """Expected extraction result for a contract or an annex."""
+
+    counterparty: str
+    counterparty_nip: str | None
+    subject: str | None
+    start_date: date | None
+    end_date: date | None
+    notice_period_days: int | None
+    auto_renewal: bool
+    value: Decimal | None
+    currency: str
+
+
 class SampleDocument(BaseModel):
     """One file of the sample set; `pages` become the pages of the PDF."""
 
     file: str
     doc_type: DocType
     pages: list[str]
-    data: InvoiceFields | None
+    data: InvoiceFields | ContractFields | None
     expect_review: bool = False
 
     def expected_line(self) -> str:

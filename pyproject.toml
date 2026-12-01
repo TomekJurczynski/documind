@@ -92,7 +92,7 @@ show_missing = true
 [tool.codespell]
 skip = "tests/cassettes/*,uv.lock,docs/*,src/documind/prompts/*"
 # Polish words outside docs/ that look like English typos.
-ignore-words-list = "tabele"
+ignore-words-list = "tabele,foto"
 
 [tool.importlinter]
 root_package = "documind"
