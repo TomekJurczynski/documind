@@ -6,6 +6,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/), wersjonowanie: [SemVer]
 
 ### Added
 
+- Modele bazy i pierwsza migracja: rozszerzenie `vector`, tabele `documents`, `invoices`,
+  `contracts`, `chunks`, `llm_calls`, indeksy HNSW i GIN (ADR 0009).
+- Testy integracyjne na osobnej bazie `documind_test`.
+
+### Removed
+
+- `docs/bootstrap.md`: jego treść jest już w plikach repozytorium.
+
+## [0.0.1] - 2026-12-01
+
+### Added
+
 - Szkielet repozytorium: układ `src/`, uv, Makefile, hooki pre-commit, CI (joby `quality` i `tests`).
 - Pakiety warstw z kontraktami import-linter.
 - `Settings`, błędy domenowe `DocuMindError`, konfiguracja structlog.
