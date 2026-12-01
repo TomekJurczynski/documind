@@ -1,0 +1,14 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/), wersjonowanie: [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Szkielet repozytorium: układ `src/`, uv, Makefile, hooki pre-commit, CI (joby `quality` i `tests`).
+- Pakiety warstw z kontraktami import-linter.
+- `Settings`, błędy domenowe `DocuMindError`, konfiguracja structlog.
+- API z `GET /health` i jednym handlerem błędów, komenda `documind version`.
+- Asynchroniczny engine bazy i Alembic bez migracji, Postgres z pgvector w Docker Compose.
+- Instrukcje dla agentów AI (`AGENTS.md`) i ADR 0000–0008.

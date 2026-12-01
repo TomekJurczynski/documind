@@ -1,0 +1,121 @@
+[project]
+name = "documind"
+version = "0.0.1"
+description = "Document assistant for small Polish companies"
+readme = "README.md"
+authors = [
+    { name = "Tomasz Jurczynski" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "anthropic>=2.15.0",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "pgvector>=0.5.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "structlog>=26.1.0",
+    "typer>=0.29.3",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+documind = "documind.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "codespell>=2.4.3",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-recording>=0.15.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "C4", "S", "T20", "DTZ", "TRY"]
+ignore = [
+    "E501",   # długość linii pilnuje ruff format
+    "TRY003", # DocuMindError(code, detail) przyjmuje komunikat z założenia
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"scripts/**" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not evals'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: pure logic, no I/O",
+    "integration: real Postgres, fake or recorded LLM",
+    "smoke: full docker compose",
+    "evals: real API, costs money, excluded by default",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src/documind"]
+
+[tool.coverage.report]
+fail_under = 85
+skip_empty = true
+show_missing = true
+
+[tool.codespell]
+skip = "tests/cassettes/*,uv.lock,docs/*,src/documind/prompts/*"
+
+[tool.importlinter]
+root_package = "documind"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Warstwy DocuMind"
+type = "layers"
+containers = ["documind"]
+layers = [
+    "cli | api | mcp_server",
+    "agent",
+    "services",
+    "extraction | retrieval",
+    "llm | db",
+    "schemas : config : errors : prompts : observability",
+]
+
+[[tool.importlinter.contracts]]
+name = "SDK Anthropic tylko w llm/"
+type = "forbidden"
+source_modules = ["documind.services", "documind.agent", "documind.extraction", "documind.retrieval", "documind.api"]
+forbidden_modules = ["anthropic"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "FastAPI tylko w api/"
+type = "forbidden"
+source_modules = ["documind.services", "documind.agent", "documind.extraction", "documind.retrieval", "documind.db", "documind.llm"]
+forbidden_modules = ["fastapi", "starlette"]
+allow_indirect_imports = true
